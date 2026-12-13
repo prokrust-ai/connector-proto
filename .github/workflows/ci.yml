@@ -24,8 +24,10 @@ jobs:
               - 'proto/**'
               - 'buf.yaml'
               - 'scripts/**'
-              - 'Cargo.{toml,lock}'
+              - 'Cargo.toml'
               - 'src/generated/json_types.json'
+            lock:
+              - 'Cargo.lock'
             rust:
               - 'Cargo.{toml,lock}'
               - 'src/**'
@@ -45,14 +47,10 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Verify the schema, bindings and examples
         if: steps.paths.outputs.schema == 'true'
-        run: |
-          buf format --diff --exit-code
-          buf lint
-          buf build
-          python3 scripts/check-reference.py
+        run: sh scripts/check.sh schema
+      - name: Check locked bindings
+        if: steps.paths.outputs.lock == 'true' && steps.paths.outputs.schema != 'true'
+        run: python3 scripts/check-reference.py --pins-only
       - name: Check Rust bindings
         if: steps.paths.outputs.rust == 'true'
-        run: |
-          cargo fmt --all --check
-          cargo clippy --workspace --all-targets --locked -- -D warnings
-          cargo test --workspace --locked
+        run: sh scripts/check.sh rust
