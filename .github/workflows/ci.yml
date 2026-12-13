@@ -32,7 +32,9 @@ jobs:
               - 'Cargo.{toml,lock}'
               - 'src/**'
               - 'rust-toolchain.toml'
-              - 'scripts/check.sh'
+              - '.cargo/**'
+              - 'build.rs'
+              - 'tests/**'
       - uses: actions/checkout@v7.0.1
         if: steps.paths.outputs.changes != '[]'
         with:
