@@ -1,0 +1,373 @@
+syntax = "proto3";
+
+package prokrust.profile.v1;
+
+import "google/protobuf/timestamp.proto";
+import "prokrust/connector/v1/connector.proto";
+
+// Start, read and cancel profiles through the Web API in the customer cluster. These are
+// unary Connect calls scoped to the authenticated caller and workspace. Send Connect JSON
+// with Content-Type application/json and Connect-Protocol-Version 1. A browser uses its
+// signed-in session. API clients authenticate with a Kubernetes bearer token. Providers
+// supply source access through ConnectorService.
+//
+// **Audience** Installation
+service TableProfileService {
+  // Start profiling a Table recipe in the caller’s workspace. The example inspects metadata
+  // for a synthetic events connection and uses event_id as the primary key. Use the actual
+  // connection UID, a freshly dated idempotency key and a future deadline within ten
+  // minutes. ProtoJSON encodes selector and recipe JSON bytes in base64. An identical retry
+  // with the same key returns the original profile UID.
+  //
+  // **Request**
+  //
+  // ```json
+  // {
+  //   "workspace": "analytics",
+  //   "idempotencyKey": "v1:1773144000:00000000-0000-4000-8000-000000000007",
+  //   "definition": {
+  //     "connection": {
+  //       "apiVersion": "sources.prokrust.ai/v1beta1",
+  //       "kind": "SyntheticConnection",
+  //       "namespace": "analytics",
+  //       "name": "fixture",
+  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //     },
+  //     "selector": {
+  //       "schemaVersion": "v1",
+  //       "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+  //     },
+  //     "canonicalRecipeJson": "eyJjb2x1bW5zIjpbeyJuYW1lIjoiZXZlbnRfaWQiLCJwaHlzaWNhbFR5cGUiOiJVdGY4Iiwic2VtYW50aWNUeXBlIjoiSWQiLCJmZWF0dXJlIjpmYWxzZX1dLCJwcmltYXJ5S2V5IjoiZXZlbnRfaWQiLCJmZWF0dXJlVGltZVBvbGljeSI6IlN0YXRpYyJ9"
+  //   },
+  //   "mode": "PROFILE_MODE_METADATA",
+  //   "budget": {
+  //     "deadline": "2026-03-10T12:02:00Z",
+  //     "maxSourceBytes": "1048576",
+  //     "maxStagedBytes": "0"
+  //   }
+  // }
+  // ```
+  //
+  // **Response**
+  //
+  // ```json
+  // {
+  //   "profileUid": "00000000-0000-4000-8000-000000000006",
+  //   "idempotencyExpiresAt": "2026-04-09T12:00:00Z"
+  // }
+  // ```
+  rpc StartTableProfile(StartTableProfileRequest) returns (StartTableProfileResponse);
+  // Read the state and available results for the caller’s profile. Use the UID returned by
+  // StartTableProfile. A queued profile can be polled until it reaches a terminal state.
+  //
+  // **Request**
+  //
+  // ```json
+  // {
+  //   "workspace": "analytics",
+  //   "profileUid": "00000000-0000-4000-8000-000000000006"
+  // }
+  // ```
+  //
+  // **Response**
+  //
+  // ```json
+  // {
+  //   "state": "PROFILE_STATE_QUEUED"
+  // }
+  // ```
+  rpc GetTableProfile(GetTableProfileRequest) returns (GetTableProfileResponse);
+  // Request cancellation of an outstanding profile. If cancellation is pending, poll
+  // GetTableProfile until it reports a terminal state. A repeated cancellation returns the
+  // current state.
+  //
+  // **Request**
+  //
+  // ```json
+  // {
+  //   "workspace": "analytics",
+  //   "profileUid": "00000000-0000-4000-8000-000000000006"
+  // }
+  // ```
+  //
+  // **Response**
+  //
+  // ```json
+  // {
+  //   "state": "PROFILE_STATE_CANCEL_REQUESTED"
+  // }
+  // ```
+  rpc CancelTableProfile(CancelTableProfileRequest) returns (CancelTableProfileResponse);
+}
+
+// Selects the amount of source work to authorize.
+enum ProfileMode {
+  // No profiling mode was selected. Choose an explicit mode on start.
+  PROFILE_MODE_UNSPECIFIED = 0;
+  // Reads available source metadata and estimates. Use this before authorizing row reads.
+  PROFILE_MODE_METADATA = 1;
+  // Reads a bounded deterministic prefix. Metrics describe the sampled rows.
+  PROFILE_MODE_SAMPLE = 2;
+  // Reads the full selected source and requires explicit consent and positive byte budgets.
+  PROFILE_MODE_FULL_SCAN = 3;
+}
+// Current stage of the asynchronous profile operation.
+enum ProfileState {
+  // The sender did not supply a state.
+  PROFILE_STATE_UNSPECIFIED = 0;
+  // The platform accepted the request and is waiting to run it.
+  PROFILE_STATE_QUEUED = 1;
+  // The platform is preparing source work.
+  PROFILE_STATE_PLANNING = 2;
+  // The platform is reading the selected source.
+  PROFILE_STATE_READING = 3;
+  // The platform is computing metrics from the data read.
+  PROFILE_STATE_AGGREGATING = 4;
+  // The operation completed successfully. Read its retained result.
+  PROFILE_STATE_SUCCEEDED = 5;
+  // The operation stopped with an error. Inspect the failure detail.
+  PROFILE_STATE_FAILED = 6;
+  // The platform has accepted a cancellation request and is stopping work.
+  PROFILE_STATE_CANCEL_REQUESTED = 7;
+  // The operation has finished cancellation.
+  PROFILE_STATE_CANCELLED = 8;
+}
+// Chooses one statistic to compute from converted source values.
+enum MetricKind {
+  // No metric was selected. Specify the statistic to request.
+  METRIC_KIND_UNSPECIFIED = 0;
+  // Count the rows read. Omit the column.
+  METRIC_KIND_ROW_COUNT = 1;
+  // Count nulls in the selected column.
+  METRIC_KIND_NULL_COUNT = 2;
+  // Count values that failed conversion for the selected column.
+  METRIC_KIND_INVALID_COUNT = 3;
+  // Find minimum and maximum comparable values in the selected column.
+  METRIC_KIND_MIN_MAX = 4;
+  // Count event timestamps strictly later than the profile’s recorded reference time.
+  METRIC_KIND_FUTURE_COUNT = 5;
+  // Count event timestamps in the supplied aligned UTC intervals.
+  METRIC_KIND_TIME_BUCKETS = 6;
+}
+// Requests a statistic for the profile or a specific recipe column.
+message MetricRequest {
+  // Statistic to compute. Each kind and column pair can occur once.
+  MetricKind kind = 1;
+  // Recipe column to measure. Omit for row count. Future counts and time buckets require
+  // the event-time column.
+  string column = 2;
+}
+// Bounds a deterministic prefix of the selected source. The prefix can differ from the
+// source as a whole.
+message SampleSpec {
+  // Maximum converted rows to include. Zero or omission selects 10,000, which is also the
+  // maximum.
+  uint64 max_rows = 1;
+  // Maximum plan partitions to include. Zero or omission selects 16, which is also the
+  // maximum.
+  uint32 max_partitions = 2;
+}
+// Defines 1 to 512 equal-width UTC intervals for an event-time histogram.
+message TimeBuckets {
+  // Beginning of the first bucket, inclusive. Use a whole-second UTC timestamp aligned to
+  // the width since the Unix epoch.
+  google.protobuf.Timestamp start_inclusive = 1;
+  // End of the last bucket, exclusive. The range must contain a whole number of buckets.
+  google.protobuf.Timestamp end_exclusive = 2;
+  // Positive width of each bucket in seconds.
+  uint64 width_seconds = 3;
+}
+// Freezes the connection, selector and Table conversion recipe that the profile uses.
+message ProfileDefinition {
+  // Current provider connection in this workspace, including its Kubernetes UID.
+  prokrust.connector.v1.ResourceRef connection = 1;
+  // Provider schema version and canonical JSON for the source within the connection.
+  prokrust.connector.v1.Selector selector = 2;
+  // Base64-encoded UTF-8 JSON in ProtoJSON. Supply the Table recipe, including columns and
+  // primary key, and omit the source envelope.
+  bytes canonical_recipe_json = 3;
+  // Event-time column, if present in the recipe. It must match the recipe’s eventTime
+  // value.
+  optional string event_time_column = 4;
+  // Optional exact reference to a saved Table. The server checks its UID and verifies that
+  // its current source and recipe match.
+  optional prokrust.connector.v1.ResourceRef saved_table = 5;
+}
+// Authorizes an asynchronous profile with explicit time, data and cost limits.
+message StartTableProfileRequest {
+  // Name of the workspace namespace in which the caller starts or reads the profile.
+  string workspace = 1;
+  // Use `v1:<Unix seconds>:<lowercase UUIDv4>` dated at creation. Retry with the same key and
+  // request body. A new key permits a separate run.
+  string idempotency_key = 2;
+  // Connection, versioned selector and Table conversion recipe to inspect.
+  ProfileDefinition definition = 3;
+  // Choose metadata, sample or full scan according to how much source data the caller
+  // authorizes.
+  ProfileMode mode = 4;
+  // Statistics to compute in sample or full-scan mode. Metadata mode requires an empty
+  // list.
+  repeated MetricRequest metrics = 5;
+  // Absolute deadline within ten minutes, positive source-byte limit and explicit
+  // staged-byte limit. Sample and full scan require positive staged bytes.
+  prokrust.connector.v1.Budget budget = 6;
+  // Row and partition limits for sample mode.
+  optional SampleSpec sample = 7;
+  // UTC boundaries and width required when requesting a time-bucket metric.
+  optional TimeBuckets buckets = 8;
+  // Set true to authorize full-scan mode. Sample and metadata requests must leave this
+  // false.
+  bool allow_full_scan = 9;
+  // Number of converted sample rows to return for inspection, at most 100 and no more than
+  // the sample row limit.
+  uint32 preview_rows = 10;
+}
+// Identifies the accepted operation for subsequent reads or cancellation.
+message StartTableProfileResponse {
+  // UID to pass to GetTableProfile or CancelTableProfile.
+  string profile_uid = 1;
+  // Time at which the idempotency key expires, 30 days after its issue time. An expired key
+  // cannot start a new operation.
+  google.protobuf.Timestamp idempotency_expires_at = 2;
+}
+// Reads a previously accepted profile in the caller’s workspace.
+message GetTableProfileRequest {
+  // Name of the workspace namespace in which the caller starts or reads the profile.
+  string workspace = 1;
+  // UID returned by StartTableProfile. Use it in the same workspace and caller scope.
+  string profile_uid = 2;
+}
+// Reports the current operation state and retained results the caller may read.
+message GetTableProfileResponse {
+  // Current profile state. Poll this field until the operation succeeds, fails or is
+  // cancelled.
+  ProfileState state = 1;
+  // Current observed and charged usage, when available.
+  prokrust.connector.v1.UsageAccounting accounting = 2;
+  // Immutable artifact reference for the retained result, when present.
+  optional prokrust.connector.v1.ArtifactRef result = 3;
+  // Structured error reason and diagnostics when available.
+  optional prokrust.connector.v1.FailureDetail failure = 4;
+  // Verified inline result returned to the authorized caller, bounded to 1 MiB.
+  optional ProfileResult profile = 5;
+  // Base64-encoded UTF-8 JSON containing schemaVersion, columns and rows in a sample
+  // preview, limited to 100 rows and 1 MiB.
+  bytes preview_json = 6;
+}
+// Requests cancellation of a profile in the caller’s workspace.
+message CancelTableProfileRequest {
+  // Name of the workspace namespace in which the caller starts or reads the profile.
+  string workspace = 1;
+  // UID returned by StartTableProfile. Use it in the same workspace and caller scope.
+  string profile_uid = 2;
+}
+// Returns the state observed after requesting cancellation.
+message CancelTableProfileResponse {
+  // Cancellation state, or the existing terminal state if work already ended. Poll
+  // GetTableProfile to confirm the outcome.
+  ProfileState state = 1;
+}
+
+// Explains how the reported profile metric was obtained.
+enum MetricBasis {
+  // The result does not identify a measurement basis.
+  METRIC_BASIS_UNSPECIFIED = 0;
+  // Exact for the rows the profile scanned. Check source coverage before applying it to the
+  // whole source.
+  METRIC_BASIS_EXACT_SCANNED = 1;
+  // Derived from metadata supplied by the provider.
+  METRIC_BASIS_SOURCE_METADATA = 2;
+  // An estimate whose value can differ from the actual measurement.
+  METRIC_BASIS_ESTIMATE = 3;
+  // The result could not supply this metric. Check the reason.
+  METRIC_BASIS_UNAVAILABLE = 4;
+}
+// Preserves precision when a scalar result is represented in JSON.
+message ScalarValue {
+  // Declared type used to interpret the textual value.
+  prokrust.connector.v1.DataType type = 1;
+  // Canonical exact value expressed as text. Binary values use base64 and large integers
+  // retain all digits.
+  string value = 2;
+}
+// A metric and the evidence available for its reported value.
+message MetricResult {
+  // Statistic this result represents.
+  MetricKind kind = 1;
+  // Recipe column measured for a column-specific statistic.
+  string column = 2;
+  // Source of this result and whether it is an exact measurement, estimate or unavailable.
+  MetricBasis basis = 3;
+  // Count for a count-valued metric. Absence means the metric did not produce a count.
+  optional uint64 count = 4;
+  // Smallest comparable value for a minimum/maximum statistic, if available.
+  optional ScalarValue minimum = 5;
+  // Largest comparable value for a minimum/maximum statistic, if available.
+  optional ScalarValue maximum = 6;
+  // Event counts in bucket order, starting at the inclusive lower boundary.
+  repeated uint64 bucket_counts = 7;
+  // Events before the first bucket.
+  optional uint64 underflow_count = 8;
+  // Events at or after the exclusive end of the last bucket.
+  optional uint64 overflow_count = 9;
+  // Explanation when the metric basis is unavailable.
+  string unavailable_reason = 10;
+}
+// Records what was inspected, which conversion rules were used and how far the profile
+// read.
+message ProfileResult {
+  // Version of the retained result format. The current Web API reads version 1.
+  uint32 format_version = 1;
+  // UID of the profile that produced this result.
+  string profile_uid = 2;
+  // Exact connection and configuration used for the operation.
+  prokrust.connector.v1.ConnectionIdentity connection = 3;
+  // Digest of the frozen connection, selector and recipe. Compare results using the same
+  // definition.
+  string definition_digest = 4;
+  // Digest of the conversion semantics used for the recipe.
+  string conversion_semantics_digest = 5;
+  // Requested inspection mode.
+  ProfileMode mode = 6;
+  // Frozen reference instant used when classifying future event times.
+  google.protobuf.Timestamp reference_time = 7;
+  // Time when this profile execution started.
+  google.protobuf.Timestamp started_at = 8;
+  // Time when this profile execution completed.
+  google.protobuf.Timestamp finished_at = 9;
+  // Reference to the immutable scan plan used for row reads, if present.
+  optional prokrust.connector.v1.ArtifactRef plan = 10;
+  // Pinned source state for the row scan, if available.
+  optional prokrust.connector.v1.SourceView source_view = 11;
+  // Number of rows inspected, when known. A sample can cover only part of the source.
+  optional uint64 inspected_rows = 12;
+  // Number of source objects inspected, when known.
+  optional uint64 inspected_objects = 13;
+  // Number of plan partitions processed, when known.
+  optional uint64 completed_partitions = 14;
+  // Total partitions in the adopted plan, when known. Compare with completed partitions.
+  optional uint64 planned_partitions = 15;
+  // True when the operation covered the whole selected source. Inspect this before
+  // interpreting metrics as source-wide.
+  bool complete_source_coverage = 16;
+  // Effective sample limits for a sampled result.
+  optional SampleSpec sample = 17;
+  // Statistics produced by this operation and their measurement basis.
+  repeated MetricResult metrics = 18;
+  // Time-bucket definition used to interpret the count array.
+  optional TimeBuckets buckets = 19;
+  // Problems or limitations observed while profiling.
+  repeated prokrust.connector.v1.Diagnostic diagnostics = 20;
+  // Observed usage, charges and reservations as of this result.
+  prokrust.connector.v1.UsageAccounting accounting = 21;
+  // Sampling procedure used to select rows, when the profile took a sample.
+  string sampling_method = 22;
+  // Whether the result also validated Table materialization. A profiling run alone does not
+  // establish this.
+  bool materialization_validated = 23;
+  // Reference to the retained sample preview, when requested and available.
+  optional prokrust.connector.v1.ArtifactRef preview = 24;
+  // Inspection response retained for metadata mode. It preserves provider estimates, basis
+  // and collection times.
+  optional prokrust.connector.v1.InspectSourceResponse metadata = 25;
+}

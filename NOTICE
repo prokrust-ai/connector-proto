@@ -1,0 +1,12 @@
+Prokrust connector and table profile protocol
+Copyright 2026 Prokrust contributors
+
+The protocol crate uses the Buf Schema Registry's generated Rust bindings
+for the Prokrust connector schema. Buffa and Connect for Rust use Apache-2.0.
+
+Buffa
+Copyright 2026 Anthropic, PBC
+
+Connect for Rust
+Copyright 2026 Anthropic, PBC
+Copyright 2026 The Connect Authors

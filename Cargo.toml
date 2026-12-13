@@ -1,0 +1,23 @@
+[package]
+name = "prokrust-connector-proto"
+version = "0.4.1"
+description = "Connector and table profile APIs for Prokrust"
+edition = "2024"
+rust-version = "1.97.1"
+license = "Apache-2.0"
+repository = "https://github.com/prokrust-ai/connector-proto"
+publish = false
+
+[package.metadata.buf]
+commit = "d6857cb540034f6eb2dca29410fa5913"
+
+[dependencies]
+# A Git dependency's .cargo/config.toml is not loaded by its consumers.
+messages = { package = "prokrust_connector_anthropics_buffa", version = "=0.9.1-20261212230542-d6857cb54003.1", registry-index = "sparse+https://buf.build/gen/cargo/public/" }
+services = { package = "prokrust_connector_connectrpc_rust", version = "=0.9.0-20261212230542-d6857cb54003.3", registry-index = "sparse+https://buf.build/gen/cargo/public/" }
+serde = "1"
+serde_json = "1"
+serde_json_canonicalizer = "0.3.2"
+sha2 = "0.11"
+hex = "0.4"
+thiserror = "2"
