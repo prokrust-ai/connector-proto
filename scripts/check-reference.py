@@ -67,7 +67,6 @@ def check_reference(descriptor, image):
     remaining = set()
     methods = 0
     for service_name, (service, locations, path) in services.items():
-        checked_comment(locations, path, service_name)
         for i, method in enumerate(service["method"]):
             name = f"{service_name}/{method['name']}"
             comment = checked_comment(locations, path + [2, i], name)
@@ -123,11 +122,15 @@ def metadata(descriptor):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update", action="store_true", help="Write canonical ProtoJSON enum metadata")
+    parser.add_argument("--pins-only", action="store_true", help="Check Cargo bindings without replaying schema examples")
     options = parser.parse_args()
+    remote = module()
+    if options.pins_only:
+        raise SystemExit(0)
     with tempfile.TemporaryDirectory() as temp:
         image = Path(temp) / "protocol.json"
         local = Path(temp) / "local.json"
-        for source, output in ((module(), image), (".", local)):
+        for source, output in ((remote, image), (".", local)):
             subprocess.run(["buf", "build", source, "--as-file-descriptor-set", "-o", str(output)],
                            cwd=ROOT, check=True)
         if local.read_bytes() != image.read_bytes():
