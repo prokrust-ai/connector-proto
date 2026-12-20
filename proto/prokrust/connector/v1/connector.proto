@@ -6,9 +6,9 @@ import "google/protobuf/timestamp.proto";
 
 // Implement this service in a provider’s connection runtime. Prokrust calls it over Connect
 // with mutual TLS, using a workspace planner or executor identity. The Web API handles
-// customer access to connections. Examples use one synthetic connection, illustrative
-// artifact bindings and sample deadlines. Actual scan calls copy the IDs, references,
-// limits and selectors issued by the platform.
+// customer access to connections. Examples use the public Retail files on GitHub.
+// Replace the sample runtime details, artifact references, identities and deadlines with
+// the values from your installation. Use the selectors issued by the platform.
 //
 // **Audience** Provider
 service ConnectorService {
@@ -24,14 +24,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   }
   // }
   // ```
@@ -46,17 +46,17 @@ service ConnectorService {
   //       "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //       "connection": {
   //         "apiVersion": "sources.prokrust.ai/v1beta1",
-  //         "kind": "SyntheticConnection",
+  //         "kind": "GitHubConnection",
   //         "namespace": "analytics",
-  //         "name": "fixture",
-  //         "uid": "00000000-0000-4000-8000-000000000003"
+  //         "name": "uci-retail-github",
+  //         "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //       },
-  //       "providerId": "prokrust.ai/synthetic",
+  //       "providerId": "prokrust.ai/github",
   //       "providerMajor": 1,
-  //       "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //       "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //     },
   //     "observedGeneration": "1",
-  //     "releaseVersion": "1.1.0-rc.1",
+  //     "releaseVersion": "1.0.0",
   //     "imageDigest": "sha256:6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d",
   //     "descriptorDigest": "sha256:194b520dc30384b3fc233e123778835e2adc362d91c6e33015ed3db2379d7ea1",
   //     "capabilities": [
@@ -67,13 +67,12 @@ service ConnectorService {
   //       "atomic-source-snapshot",
   //       "source-byte-budget",
   //       "staged-byte-budget",
-  //       "source-request-budget",
-  //       "source-row-budget"
+  //       "source-request-budget"
   //     ],
   //     "selectorSchemaVersions": [
   //       "v1"
   //     ],
-  //     "partitionConcurrency": 2,
+  //     "partitionConcurrency": 4,
   //     "acceptsNewScans": true,
   //     "acceptsPartitions": true,
   //     "admissionEpoch": "1"
@@ -93,14 +92,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "budget": {
   //     "deadline": "2026-03-10T12:02:00Z",
@@ -125,7 +124,7 @@ service ConnectorService {
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "sourceRequests": {
-  //       "value": "0",
+  //       "value": "1",
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "final": true,
@@ -146,14 +145,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   //   "control": {
@@ -205,14 +204,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "pageSize": 20,
   //   "budget": {
@@ -229,18 +228,45 @@ service ConnectorService {
   // {
   //   "entries": [
   //     {
-  //       "displayName": "Events",
-  //       "category": "fixture",
+  //       "displayName": "uci-retail/v1/customers.parquet",
+  //       "category": "file",
   //       "selector": {
   //         "schemaVersion": "v1",
-  //         "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+  //         "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
+  //       },
+  //       "selectable": true
+  //     },
+  //     {
+  //       "displayName": "uci-retail/v1/products.parquet",
+  //       "category": "file",
+  //       "selector": {
+  //         "schemaVersion": "v1",
+  //         "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9wcm9kdWN0cy5wYXJxdWV0In0="
+  //       },
+  //       "selectable": true
+  //     },
+  //     {
+  //       "displayName": "uci-retail/v1/invoices.parquet",
+  //       "category": "file",
+  //       "selector": {
+  //         "schemaVersion": "v1",
+  //         "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlcy5wYXJxdWV0In0="
+  //       },
+  //       "selectable": true
+  //     },
+  //     {
+  //       "displayName": "uci-retail/v1/invoice_lines.parquet",
+  //       "category": "file",
+  //       "selector": {
+  //         "schemaVersion": "v1",
+  //         "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlX2xpbmVzLnBhcnF1ZXQifQ=="
   //       },
   //       "selectable": true
   //     }
   //   ],
   //   "usage": {
   //     "sourceBytes": {
-  //       "value": "20",
+  //       "value": "0",
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "stagedBytes": {
@@ -258,8 +284,8 @@ service ConnectorService {
   // ```
   rpc BrowseSources(BrowseSourcesRequest) returns (BrowseSourcesResponse);
   // Ask the provider for available schema, formats and estimates before staging rows. The
-  // example inspects the synthetic events dataset. Compare source observation time with
-  // collection time.
+  // example checks the customers file at the pinned GitHub commit. The connector reports
+  // its size and format. It does not read rows during inspection.
   //
   // **Request**
   //
@@ -270,18 +296,18 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "selector": {
   //     "schemaVersion": "v1",
-  //     "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+  //     "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
   //   },
   //   "budget": {
   //     "deadline": "2026-03-10T12:02:00Z",
@@ -296,18 +322,17 @@ service ConnectorService {
   // ```json
   // {
   //   "detectedFormats": [
-  //     "csv"
+  //     "parquet"
   //   ],
   //   "metadata": {
-  //     "estimatedRows": "128",
-  //     "estimatedBytes": "7092",
-  //     "estimatedObjects": "2",
+  //     "estimatedBytes": "68691",
+  //     "estimatedObjects": "1",
   //     "observedAt": "2026-03-10T12:00:00Z",
-  //     "basis": "synthetic-generator-metadata"
+  //     "basis": "github-pinned-file"
   //   },
   //   "usage": {
   //     "sourceBytes": {
-  //       "value": "145",
+  //       "value": "0",
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "stagedBytes": {
@@ -315,7 +340,7 @@ service ConnectorService {
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "sourceRequests": {
-  //       "value": "0",
+  //       "value": "1",
   //       "certainty": "USAGE_CERTAINTY_EXACT"
   //     },
   //     "final": true,
@@ -339,14 +364,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "runUid": "00000000-0000-4000-8000-000000000008",
   //   "planningAttemptId": "plan-1",
@@ -365,7 +390,7 @@ service ConnectorService {
   //   },
   //   "selector": {
   //     "schemaVersion": "v1",
-  //     "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+  //     "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
   //   },
   //   "acceptedConsistency": [
   //     "CONSISTENCY_ATOMIC_SOURCE_SNAPSHOT"
@@ -422,14 +447,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "adoptedScan": {
   //     "store": {
@@ -460,9 +485,8 @@ service ConnectorService {
   //   "partition": {
   //     "ordinal": "0",
   //     "partitionId": "p-0000000000000000",
-  //     "readDescriptor": "eyJvcmRpbmFsIjowLCJyb3dzIjo2NCwidmVyc2lvbiI6ImFlYWUzOTBjYWYyMTM5YTMyNmI2OGQ5MDRkNTdmNDdhNDM4ZWIwYmJkMGEwZjQ0MDhiYWNhNTg0YzUzYWZkNTgifQ==",
-  //     "estimatedSourceBytes": "3546",
-  //     "estimatedSourceRows": "64"
+  //     "readDescriptor": "dWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldA==",
+  //     "estimatedSourceBytes": "68691"
   //   },
   //   "partitionManifest": {
   //     "store": {
@@ -542,14 +566,14 @@ service ConnectorService {
   //     "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
-  //     "providerId": "prokrust.ai/synthetic",
+  //     "providerId": "prokrust.ai/github",
   //     "providerMajor": 1,
-  //     "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+  //     "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
   //   },
   //   "executionInput": {
   //     "store": {
