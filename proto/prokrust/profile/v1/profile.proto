@@ -14,7 +14,7 @@ import "prokrust/connector/v1/connector.proto";
 // **Audience** Installation
 service TableProfileService {
   // Start profiling a Table recipe in the caller’s workspace. The example inspects metadata
-  // for a synthetic events connection and uses event_id as the primary key. Use the actual
+  // for the GitHub customers file. Its key is id and its event time is created_at. Use the actual
   // connection UID, a freshly dated idempotency key and a future deadline within ten
   // minutes. ProtoJSON encodes selector and recipe JSON bytes in base64. An identical retry
   // with the same key returns the original profile UID.
@@ -28,16 +28,17 @@ service TableProfileService {
   //   "definition": {
   //     "connection": {
   //       "apiVersion": "sources.prokrust.ai/v1beta1",
-  //       "kind": "SyntheticConnection",
+  //       "kind": "GitHubConnection",
   //       "namespace": "analytics",
-  //       "name": "fixture",
-  //       "uid": "00000000-0000-4000-8000-000000000003"
+  //       "name": "uci-retail-github",
+  //       "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
   //     },
   //     "selector": {
   //       "schemaVersion": "v1",
-  //       "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+  //       "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
   //     },
-  //     "canonicalRecipeJson": "eyJjb2x1bW5zIjpbeyJuYW1lIjoiZXZlbnRfaWQiLCJwaHlzaWNhbFR5cGUiOiJVdGY4Iiwic2VtYW50aWNUeXBlIjoiSWQiLCJmZWF0dXJlIjpmYWxzZX1dLCJwcmltYXJ5S2V5IjoiZXZlbnRfaWQiLCJmZWF0dXJlVGltZVBvbGljeSI6IlN0YXRpYyJ9"
+  //     "canonicalRecipeJson": "eyJjb2x1bW5zIjpbeyJmZWF0dXJlIjpmYWxzZSwibmFtZSI6ImlkIiwicGh5c2ljYWxUeXBlIjoiSW50NjQiLCJzZW1hbnRpY1R5cGUiOiJJZCJ9LHsiZmVhdHVyZSI6ZmFsc2UsIm5hbWUiOiJjcmVhdGVkX2F0IiwicGh5c2ljYWxUeXBlIjoiVGltZXN0YW1wTmFub3NlY29uZFV0YyIsInNlbWFudGljVHlwZSI6IlRpbWVzdGFtcCJ9LHsiZmVhdHVyZSI6dHJ1ZSwibmFtZSI6ImNvdW50cnkiLCJwaHlzaWNhbFR5cGUiOiJVdGY4Iiwic2VtYW50aWNUeXBlIjoiQ2F0ZWdvcmljYWwifV0sImV2ZW50VGltZSI6ImNyZWF0ZWRfYXQiLCJmZWF0dXJlVGltZVBvbGljeSI6IlJvd0V2ZW50VGltZSIsInByaW1hcnlLZXkiOiJpZCJ9",
+  //     "eventTimeColumn": "created_at"
   //   },
   //   "mode": "PROFILE_MODE_METADATA",
   //   "budget": {
